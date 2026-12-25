@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Stir-up Sunday: wish for this",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Puts the page you're looking at on your own family Christmas list.",
   "permissions": ["activeTab", "scripting", "storage"],
   "action": { "default_title": "Wish for this", "default_popup": "popup.html" }

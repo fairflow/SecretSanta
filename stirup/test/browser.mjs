@@ -11,7 +11,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const root = new URL('../', import.meta.url).pathname, shots = process.argv[2], tmp = mkdtempSync(join(tmpdir(), 'stirup-'));
 const env = { ...process.env, STIRUP_DATA: join(tmp, 'data') }, app = 'http://127.0.0.1:8229/';
 const php = spawn('php', ['-S', '127.0.0.1:8229', '-t', join(root, 'dist/site')], { env, stdio: 'ignore' });
-const shop = createServer((q, r) => { r.setHeader('Content-Type', 'text/html'); r.end(`<title>Shop</title><h1>Menu</h1><meta property="og:image" content="https://shop.example/k.jpg"><script type="application/ld+json">{"@graph":[{"@type":"Product","name":"Copper kettle","offers":{"price":"39.50","priceCurrency":"GBP"}}]}</script>`); }).listen(8239);
+const shop = createServer((q, r) => { r.setHeader('Content-Type', 'text/html; charset=utf-8'); r.end(q.url === '/bare' ? `<title>Blue teapot : Shop.example</title><div><h1>Chat history</h1></div><h1 id="productTitle"> Blue  teapot </h1><img src="//127.0.0.1:8239/small.png" width=40 height=40><img src="/big.png" width=300 height=300><div id="corePrice_feature_div"><span class="a-offscreen">£18.00</span></div>`
+  : `<title>Shop</title><h1>Menu</h1><meta property="og:image" content="https://127.0.0.1:1/k.jpg"><script type="application/ld+json">{"@graph":[{"@type":"Product","name":"Copper kettle","offers":{"price":"39.50","priceCurrency":"GBP"}}]}</script>`); }).listen(8239);
 const pw = execFileSync('php', [join(root, 'site/api.php'), 'create', 'Christmas 2027', 'Robin', 'robin@example.com', '2027'], { env }).toString().trim();
 const ctx = await chromium.launchPersistentContext(join(tmp, 'profile'), { channel: 'chromium', viewport: { width: 1200, height: 900 }, args: [`--disable-extensions-except=${root}extension`, `--load-extension=${root}extension`] });
 const errors = [], watch = p => { p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(e.message)); return p; };
@@ -36,19 +37,24 @@ try {
   // the extension: connect on the site, then clip from a shop
   const id = await (async () => { const p = await ctx.newPage(); await p.goto('chrome://extensions'); const i = await p.evaluate(() => new Promise(r => chrome.developerPrivate.getExtensionsInfo({}, x => r(x.find(e => e.name.startsWith('Stir')).id)))); await p.close(); return i; })();
   const popup = async (from) => { // the popup as a tab: point its "active tab" at the page under test, and lend it the click's permission
-    const p = watch(await ctx.newPage()); const got = await from.evaluate(grabSource());
+    const p = watch(await ctx.newPage()); const got = await from.evaluate(src('popup.js', 'atHome')) || await from.evaluate(src('grab.js', 'grab'));
     await p.addInitScript(g => { chrome.tabs.query = async () => [{ id: 1 }]; chrome.scripting.executeScript = async () => [{ result: g }]; }, got);
     await p.goto(`chrome-extension://${id}/popup.html`); return p;
   };
-  function grabSource() { const s = readFileSync(join(root, 'extension/popup.js'), 'utf8'); return '(' + s.slice(s.indexOf('function grab()'), s.indexOf('\nasync function call')) + ')()'; }
+  function src(file, name) { const s = readFileSync(join(root, 'extension', file), 'utf8'), i = s.indexOf(`function ${name}()`); return '(' + s.slice(i, s.indexOf('\n}\n', i) + 2) + ')()'; }
   let x = await popup(a); await x.click('#join'); assert.match(await x.textContent('#msg'), /Connected/); await x.close();
   const sp = await ctx.newPage(); await sp.goto('http://127.0.0.1:8239/kettle');
   x = await popup(sp); await x.waitForSelector('#f:not([hidden])'); assert.equal(await x.textContent('#h'), "Onto Robin's list"); assert.equal(await x.inputValue('#title'), 'Copper kettle'); assert.equal(await x.inputValue('#price'), '£39.5' + '0');
   await snap(x, 'extension'); await x.click('#go'); await x.waitForFunction(() => document.querySelector('#msg').textContent.includes("Robin's list")); await x.close();
   // the bookmark button, from the shop
   await a.reload(); await a.waitForSelector('#mine >> text=Copper kettle');
-  const mark = await a.getAttribute('#mark', 'href'); const [np] = await Promise.all([ctx.waitForEvent('page'), sp.evaluate(mark.slice('javascript:'.length))]);
-  await np.waitForSelector('#dWish[open]'); assert.equal(await np.inputValue('#wTitle'), 'Menu'); assert.equal(await np.inputValue('#wUrl'), 'http://127.0.0.1:8239/kettle'); await np.close();
+  const mark = decodeURIComponent((await a.getAttribute('#mark', 'href')).slice('javascript:'.length));
+  const wish = async from => { const [w] = await Promise.all([ctx.waitForEvent('page'), from.evaluate(mark)]); watch(w); await w.waitForSelector('#dWish[open]'); return w; };
+  let w = await wish(sp); assert.equal(await w.inputValue('#wTitle'), 'Copper kettle'); assert.equal(await w.inputValue('#wPrice'), '£39.50'); await w.click('#wNo'); await w.waitForEvent('close');
+  // a page with a chat panel's heading first and no product data; the list already open gets the wish, and no tab is left behind
+  await sp.goto('http://127.0.0.1:8239/bare'); const open = ctx.pages().length;
+  w = await wish(sp); await snap(w, 'small'); assert.equal(await w.inputValue('#wTitle'), 'Blue teapot'); assert.equal(await w.inputValue('#wPrice'), '£18.00'); assert.equal(await w.getAttribute('#wPic', 'src'), 'https://127.0.0.1:8239/big.png');
+  await Promise.all([w.waitForEvent('close'), w.click('#wSave')]); await a.waitForSelector('#mine >> text=Blue teapot', { timeout: 5000 }); assert.equal(ctx.pages().length, open);
   // Nan, on another device
   const other = await chromium.launch(), n = watch(await (await other.newContext({ viewport: { width: 390, height: 844 } })).newPage());
   await login(n, 'nan@example.com', pws.Nan); await n.click('[data-do=wish]'); await n.fill('#wTitle', 'Bed socks'); await n.click('#wSave'); await n.waitForSelector('#mine >> text=Bed socks');

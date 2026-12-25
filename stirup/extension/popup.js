@@ -3,23 +3,11 @@ const $ = i => document.getElementById(i);
 const say = (t, bad) => { $('msg').textContent = t; $('msg').className = bad ? 'err' : ''; };
 let page = null, home = null;
 
-// Runs inside the page.
-function grab() {
-  const meta = (...n) => n.map(x => document.querySelector(`meta[property="${x}"],meta[name="${x}"]`)?.content).find(Boolean) || '';
-  if (meta('stirup') === 'app') { let token = ''; try { token = localStorage.getItem('stirup') || ''; } catch {} return { app: location.href.split('#')[0].replace(/[^/]*$/, ''), token }; }
-  // shops publish the product as JSON-LD, sometimes nested in @graph or a list
-  let product = null;
-  const look = o => { if (!o || typeof o !== 'object' || product) return; if ([].concat(o['@type'] || []).includes('Product')) { product = o; return; } Object.values(o).forEach(look); };
-  for (const s of document.querySelectorAll('script[type="application/ld+json"]')) { try { look(JSON.parse(s.textContent)); } catch {} }
-  const offer = [].concat(product?.offers || [])[0] || {}, img = [].concat(product?.image || [])[0];
-  const amount = offer.price ?? offer.lowPrice ?? meta('product:price:amount', 'og:price:amount'), cur = offer.priceCurrency || meta('product:price:currency', 'og:price:currency');
-  const src = meta('og:image') || (typeof img === 'string' ? img : img?.url) || '';
-  let image = ''; try { image = src && new URL(src, location.href).href; } catch {}
-  return {
-    title: String(product?.name || document.querySelector('h1')?.innerText || meta('og:title') || document.title).trim().slice(0, 200),
-    url: location.href, image, price: amount ? ({ GBP: '£', EUR: '€', USD: '$' }[cur] || (cur ? cur + ' ' : '')) + amount : '',
-    note: String(getSelection() || '').trim().slice(0, 1000),
-  };
+// Runs inside the page: is this the Stir-up Sunday page itself?
+function atHome() {
+  if (document.querySelector('meta[name=stirup]')?.content !== 'app') return null;
+  let token = ''; try { token = localStorage.getItem('stirup') || ''; } catch {}
+  return { app: location.href.split('#')[0].replace(/[^/]*$/, ''), token };
 }
 async function call(h, action, data = {}) {
   let r, j;
@@ -33,7 +21,8 @@ const nameOf = s => s.people.find(p => p.id === s.me).name;
 async function init() {
   home = (await chrome.storage.local.get('home')).home || null;
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  try { page = (await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: grab }))[0].result; }
+  const inPage = async func => (await chrome.scripting.executeScript({ target: { tabId: tab.id }, func }))[0].result;
+  try { page = await inPage(atHome) || await inPage(grab); }
   catch { return say("This page can't be read. Try it on a shop's page.", true); }
   if (page.app) {
     if (!page.token) return say('Log in on this page first, then click here again.');

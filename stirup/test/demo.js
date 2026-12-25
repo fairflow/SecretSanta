@@ -39,7 +39,7 @@ function view(me) {
     title: p.title, date: p.date, budget: p.budget, me, organiser: boss, organiserName: p.people[p.organiser].name,
     people: Object.entries(p.people).map(([id, x]) => ({ id, name: x.name, stirred: x.stirred, surprise: x.surprise, ...(boss && { email: x.email, seen: x.seen }) })),
     items: Object.entries(p.items).filter(([, x]) => !(x.owner === me && x.gone)).map(([id, { by, gone, ...x }]) => x.owner === me ? { id, ...x } : { id, ...x, gone, taken: by === '' ? '' : by === me ? 'me' : 'someone' }),
-    comments: Object.entries(p.comments).filter(([, x]) => !x.hidden || p.items[x.item].owner !== me).map(([id, x]) => ({ id, ...x })), version: '1.0',
+    comments: Object.entries(p.comments).filter(([, x]) => !x.hidden || p.items[x.item].owner !== me).map(([id, x]) => ({ id, ...x })), version: '1.1',
     asks: Object.entries(p.asks).filter(([, x]) => x.to === me || x.from === me).map(([id, x]) => ({ id, q: x.q, a: x.a, mine: x.from === me })),
     drawn: !!p.draw, drew: p.draw?.[me] ?? null, charm: p.charms[me] ?? null, ...(boss && { bars: p.bars }),
   };
