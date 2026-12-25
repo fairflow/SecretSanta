@@ -3,7 +3,9 @@
 
 Run on the Mac, after ./build.sh, with a Python that has paramiko (astro's .venv does):
   python stirup/deploy.py                                          upload the pages
-  python stirup/deploy.py --create "Christmas 2027" NAME EMAIL     upload, then make the administrator and print the password
+  python stirup/deploy.py --create "Christmas 2027" NAME FILE      upload, then make the administrator and save the password in FILE
+
+The administrator adds their own email address on the page, under Administrator.
 
 Reads the [ssh] login from ~/.config/fairflow/hosting.toml, like astro's tools/deploy_sftp.py. The lists live in
 ~/stirup-data on the host, which this never touches.
@@ -12,7 +14,7 @@ import argparse, pathlib, shlex, tomllib
 import paramiko
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--create", nargs=3, metavar=("TITLE", "NAME", "EMAIL"))
+ap.add_argument("--create", nargs=3, metavar=("TITLE", "NAME", "FILE"))
 ap.add_argument("--remote", default="fairflow.co.uk/stirup", help="folder on the host, relative to its home")
 args = ap.parse_args()
 
@@ -42,4 +44,8 @@ for f in files:
     sftp.posix_rename(f"{args.remote}/{f.name}.new", f"{args.remote}/{f.name}")
     print("uploaded", f.name)
 if args.create:
-    print("Administrator's password:", run(shlex.join(["php", f"{args.remote}/api.php", "create", *args.create])))
+    title, name, out = args.create
+    out = pathlib.Path(out).expanduser()
+    out.touch(mode=0o600, exist_ok=False)       # before the pudding is started, so the password is never lost
+    out.write_text(f"https://{args.remote}/\nName: {name}\nPassword: {run(shlex.join(['php', f'{args.remote}/api.php', 'create', title, name]))}\n")
+    print("The administrator's login is in", out)

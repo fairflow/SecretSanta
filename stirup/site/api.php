@@ -356,7 +356,7 @@ if (PHP_SAPI === 'cli') {
     [$cmd, $a1, $a2, $a3] = array_map('trim', array_slice($argv, 1)) + ['', '', '', ''];
     $file = dataDir() . '/pudding.json';
     $pw = newId(5);
-    if ($cmd === 'create' && $a1 !== '' && $a2 !== '' && filter_var($a3, FILTER_VALIDATE_EMAIL)) {
+    if ($cmd === 'create' && $a1 !== '' && $a2 !== '' && ($a3 === '' || filter_var($a3, FILTER_VALIDATE_EMAIL))) {
         if (is_file($file)) { fwrite(STDERR, "There is already a pudding in " . dataDir() . "\n"); exit(1); }
         if (!is_dir(dataDir())) mkdir(dataDir(), 0700, true);
         $year = (int)($argv[5] ?? 0) ?: (int)date('Y') + (date('m-d') > '11-20' ? 1 : 0);
@@ -370,7 +370,7 @@ if (PHP_SAPI === 'cli') {
         });
         if (!$found) { fwrite(STDERR, "Nobody here is called $a1\n"); exit(1); }
         echo "$pw\n";
-    } else { fwrite(STDERR, "usage: php api.php create TITLE NAME EMAIL [YEAR] | password NAME\n"); exit(2); }
+    } else { fwrite(STDERR, "usage: php api.php create TITLE NAME [EMAIL] [YEAR] | password NAME\n"); exit(2); }
     exit;
 }
 

@@ -382,8 +382,8 @@ $('fP').addEventListener('submit', async e => {
   $('pGo').disabled = false;
 });
 function mailForm() {
-  const late = S.people.filter(p => !p.stirred), can = S.people.filter(p => p.email && p.id !== S.me); $('mErr').textContent = can.length ? '' : 'Nobody else has an email address yet.';
-  $('mTo').innerHTML = can.map(p => `<label class="tick" style="font-weight:400"><input type="checkbox" value="${esc(p.id)}" ${S.drawn || !p.stirred || !late.length ? 'checked' : ''}> ${esc(p.name)}</label>`).join('');
+  const late = S.people.filter(p => !p.stirred), can = S.people.filter(p => p.email); $('mErr').textContent = can.length ? '' : 'Nobody has an email address yet.';
+  $('mTo').innerHTML = can.map(p => `<label class="tick" style="font-weight:400"><input type="checkbox" value="${esc(p.id)}" ${p.id !== S.me && (S.drawn || !p.stirred || !late.length) ? 'checked' : ''}> ${esc(p.name)}${p.id === S.me ? ' (you)' : ''}</label>`).join('');
   const at = location.href.split('#')[0];
   $('mSub').value = S.drawn ? `${S.title}: the names are out` : `${S.title}: come and stir the pudding`;
   $('mBody').value = (S.drawn ? 'The names have been drawn. Log in to see who you are giving to, and what charm you found.' : `Is there something on your list yet? Put a wish on it and stir the pudding, so we can draw names on ${day(S.date)}.`) + `\n\n${demo ? 'https://…' : at}\n\n${my().name}`; $('dM').showModal();
