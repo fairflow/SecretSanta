@@ -5,7 +5,11 @@ cd "$(dirname "$0")"
 rm -rf dist && mkdir dist && cp -R site dist/site
 (cd extension && zip -qr ../dist/site/stirup-extension.zip .)
 python3 - <<'PY'
-page, demo = open('site/index.html').read(), open('test/demo.js').read()
+page, demo, grab = (open(f).read() for f in ('site/index.html', 'test/demo.js', 'extension/grab.js'))
+tag = '<script src="../extension/grab.js"></script>'
+assert tag in page
+page = page.replace(tag, '<script>\n' + grab + '</script>')
+open('dist/site/index.html', 'w').write(page)
 at = page.index('<script>\n{')
 open('dist/demo.html', 'w').write(page[:at] + '<script>\n' + demo + '</script>\n' + page[at:])
 PY

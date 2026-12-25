@@ -13,6 +13,7 @@ names. Each person also finds a pudding charm (sixpence, thimble, wishbone...) w
 |---|---|
 | `site/index.html` | The whole page |
 | `site/api.php` | The whole server: the rules, logins, the draw, email. No database: one JSON file |
+| `extension/grab.js` | Reads the name, picture and price from a shop's page, for the extension and the bookmark button |
 | `extension/` | "Wish for this" for Chrome, Edge, Comet and Brave; the same files convert for Safari |
 | `test/demo.js` | Stands in for the server in the demo page, with a made-up family |
 | `test/run.mjs`, `test/browser.mjs` | The rules, checked on both server and demo; then the page and extension in a browser |
