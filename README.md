@@ -32,3 +32,7 @@ If you view this file somewhere that *doesn't* support math rendering, the formu
 source .venv/bin/activate
 streamlit run streamlit_app.py --server.port 6701 &
 ```
+
+## Stir-up Sunday
+
+The family version with lists, logins and a draw is in [`stirup/`](stirup/).

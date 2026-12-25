@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stir-up Sunday</title>
+<meta name="claude:search" content="A Secret Santa organiser for one family, themed on stirring the Christmas pudding. Each person has exactly one wish list, stirs the bowl once they have made a wish, and draws a name with a pudding charm. A plum-coloured page with a mixing bowl. Also known as a gift exchange, wish list or Elfster alternative.">
+<meta name="stirup" content="app">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='12' fill='%235b2a1a'/%3E%3Cpath d='M4 17a12 12 0 0 1 24 0c-3 5-5-1-8 2s-5-2-8 1-6 1-8-3z' fill='%23fff3cf'/%3E%3Ccircle cx='16' cy='5' r='3' fill='%23d3213c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0b18);--ink:light-dark(#2b1025,#f6e9f0);--soft:light-dark(#6d5367,#c3a9bb);--line:light-dark(#e5d9e2,#472a40);--card:light-dark(#fff,#2a1424);
+--plum:#3a1431;--plum2:#54234a;--custard:light-dark(#ffd65e,#5b400b);--onCustard:light-dark(#2b1025,#fff0c4);--gold:#ffd65e;--flame:#2f6bff;--flameInk:light-dark(#1f4fd0,#9dbbff);--berry:light-dark(#b8152f,#ff8d9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(26px,4vw,34px)}h3{font-size:20px;line-height:1.2}
+p{margin:0}
+.band{padding:clamp(26px,4vw,52px) max(5vw,16px)}.in{max-width:1180px;margin:0 auto}
+button,.btn,input,select,textarea{font:inherit;font-size:16px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:none;color:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+button.main{background:var(--plum);border-color:var(--plum);color:#fff}
+.top button.main,.top .btn.main{background:var(--gold);border-color:var(--gold);color:#2b1025}
+button.sm{min-height:44px;padding:0 14px;font-size:15px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--flame);outline-offset:2px}.top :focus-visible{outline-color:#fff}
+input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--ink)}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+label.tick{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}label.tick input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--plum)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.soft{color:var(--soft)}
+#demo{background:var(--gold);color:#2b1025;padding:8px max(5vw,16px)}#demo label{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-weight:400}#demo select{width:auto;background:#fff;color:#2b1025;border-color:#2b1025}
+.top{background:var(--plum);color:#fff}
+.top .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.top .say{display:grid;gap:16px;justify-items:start}.top p{max-width:46ch;color:#f0dcea}.top p b{color:#fff}
+.who{font-size:18px}
+#pic{width:100%;max-width:440px;justify-self:center;touch-action:pan-y;display:block}
+#pic.stir{cursor:grab;touch-action:none}#pic text{font:400 21px Caprasimo,Georgia,serif}
+.names{display:flex;flex-wrap:wrap;gap:6px}.names span{padding:3px 12px;border-radius:99px;border:1.5px dashed #b893ae;color:#f0dcea}.names span.in1{background:var(--plum2);border:1.5px solid var(--plum2);color:#fff}
+.reveal{background:var(--plum2);border-radius:18px;padding:20px;display:grid;gap:12px;justify-items:start;width:100%}.reveal strong{font:400 clamp(30px,5vw,44px)/1.05 Caprasimo,Georgia,serif;overflow-wrap:anywhere}
+.charm{display:flex;gap:14px;align-items:center}.charm svg{width:58px;flex:none}
+.mine{background:var(--custard);color:var(--onCustard)}.mine .soft{color:inherit}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);color:var(--ink);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;border:1.5px solid var(--line)}.mine .card{border-color:transparent}
+.card a{color:var(--flameInk)}.card h3{overflow-wrap:anywhere}.card img{width:100%;height:170px;object-fit:contain;background:#fff;border-radius:10px}
+.card .foot{margin-top:auto;padding-top:8px}.card p{overflow-wrap:anywhere;white-space:pre-line}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px;color:var(--soft)}.love{color:var(--berry);font-weight:700}
+.card.gone{border-style:dashed}.gone h3{text-decoration:line-through}
+.got{color:var(--flameInk);font-weight:700}
+.empty{padding:26px;border:1.5px dashed currentColor;border-radius:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px;margin:0 -4px}.chips button{flex:none;border-color:var(--line)}.chips [aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+.find{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+.ask{background:var(--card);color:var(--ink);border-radius:16px;padding:16px;margin-bottom:14px;display:grid;gap:10px;border:2px solid var(--flame)}
+details{border-top:1.5px solid var(--line);padding:6px 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}summary::before{content:"+";width:1.3em;font-size:22px}details[open]>summary::before{content:"–"}details .body{padding:6px 0 20px;display:grid;gap:16px;max-width:760px}
+.ppl{display:grid;gap:4px;margin:0;padding:0;list-style:none}.ppl li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.ppl span{flex:1 1 180px}
+.form{display:grid;gap:12px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;align-items:end}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:14px;color:var(--soft)}td button{min-height:44px}td.mail{overflow-wrap:anywhere}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}.sum div{border-top:4px solid var(--plum);padding-top:8px}:root[data-theme=dark] .sum div{border-color:var(--gold)}.sum b{display:block;font:400 34px/1.1 Caprasimo,Georgia,serif}
+.talk{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:6px;font-size:15px}.talk p{display:block}.talk button.x{min-height:0;border:0;padding:0 4px;text-decoration:underline;font-weight:400;font-size:14px;color:var(--soft)}.hid{color:var(--flameInk);font-size:14px}
+#fLogin{width:100%;max-width:380px}.top label{color:#fff}.top .err{color:#ffb3bf}
+footer{color:var(--soft);font-size:15px}
+#wPic{max-width:120px;max-height:90px;border-radius:8px;object-fit:contain;background:#fff}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:flex;gap:8px}.stack td[data-l]::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+dialog{border:0;border-radius:20px;padding:22px;width:min(560px,94vw);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#1c0b18b3}
+.mark{display:inline-block;background:var(--custard);color:var(--onCustard);padding:4px 12px;border-radius:99px;font-weight:600;justify-self:start}
+.err{color:var(--berry);font-weight:600}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;max-width:92vw;width:max-content;z-index:9}
+dialog #toast{position:static;translate:none}
+@media(max-width:700px){.top .in{grid-template-columns:minmax(0,1fr)}#pic{max-width:300px;grid-row:1}}
+@media(prefers-reduced-motion:no-preference){.fl{animation:fl 1.6s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}.fl.b{animation-duration:1.1s}@keyframes fl{to{transform:scale(1.06,.88) skewX(4deg)}}}
+</style>
+</head>
+<body>
+<div id="demo" hidden><label for="as"><span><b>Demo with a made-up family.</b> Nothing is saved. You are being</span> <select id="as"></select></label></div>
+
+<header class="top band"><div class="in">
+  <div class="say">
+    <h1 id="title">Stir-up Sunday</h1>
+    <p class="who" id="who">One list each. One stir. One name.</p>
+    <div id="stage" class="say" aria-live="polite"><p id="wait">Opening the pudding basin…</p></div>
+    <form id="fLogin" class="form" hidden><label>Your name or email<input id="lWho" maxlength="200" autocomplete="username" required></label><label>Password<input id="lPw" type="password" maxlength="72" autocomplete="current-password" required></label><p class="err" id="lErr" role="alert"></p><button class="main" style="justify-self:start">Log in</button></form>
+  </div>
+  <svg id="pic" viewBox="0 0 400 400" role="img" aria-label="A mixing bowl"></svg>
+</div></header>
+
+<div id="app" hidden>
+<section class="mine band"><div class="in">
+  <div class="head"><div><h2 id="mineH"></h2><p class="soft" id="mineP"></p></div><button id="add" class="main" type="button">Make a wish</button></div>
+  <div id="asked"></div>
+  <div id="mine" class="grid"></div>
+  <label class="tick" style="margin-top:12px"><input type="checkbox" id="surprise"> I'm also happy to be surprised</label>
+</div></section>
+
+<section class="band" id="others"><div class="in">
+  <div class="head"><h2>Everyone else's lists</h2></div>
+  <div class="chips" id="chips" role="group" aria-label="Whose list"></div>
+  <div class="find"><input id="q" type="search" placeholder="Search wishes" aria-label="Search wishes"><select id="kind" aria-label="Kind of wish"></select></div>
+  <p id="status" class="soft" style="margin-bottom:12px"></p>
+  <div id="list" class="grid"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <details id="boss" hidden><summary>Administrator: summary, people and settings</summary><div class="body" style="max-width:none">
+    <div class="sum" id="sum"></div>
+    <table class="stack"><thead><tr><th>Person</th><th>Email</th><th>Wishes</th><th>Taken</th><th>Stirred</th><th>Last visit</th><th></th></tr></thead><tbody id="ppl"></tbody></table>
+    <div class="row"><button class="main" id="newP" type="button">Add someone</button><button id="mailAll" type="button">Email people</button></div>
+    <form id="fBar" class="form"><b>People who shouldn't draw each other</b><p class="soft">Couples, usually, or whoever had each other this year.</p><div class="two"><label>One<select id="barA"></select></label><label>The other<select id="barB"></select></label><button>Keep apart</button></div></form>
+    <div id="bars" class="row"></div>
+    <form id="fSet" class="form"><b>The details</b><div class="two"><label>Name<input id="sTitle" maxlength="80"></label><label>Drawing names on<input id="sDate" type="date"></label><label>Budget<input id="sBudget" maxlength="40" placeholder="about £25"></label></div><button style="justify-self:start">Save details</button></form>
+    <div class="row" style="padding-top:6px"><button id="drawAny" type="button">Draw the names now</button><button id="undraw" type="button">Put the names back in the bowl</button></div>
+  </div></details>
+  <details><summary>Add wishes while you shop</summary><div class="body">
+    <p><b>Any browser, including Safari, nothing to install:</b> drag this to your bookmarks bar. On a shop's page, click it, and the wish form opens here, filled in.</p>
+    <p><a class="btn" id="mark">Wish for this</a></p>
+    <p><b>Chrome, Edge, Comet, Brave:</b> the extension adds the page without leaving the shop. <a id="zip" href="stirup-extension.zip">Download it</a>, unzip it, open your browser's extensions page, turn on Developer mode, choose Load unpacked and pick the folder. Then click it once while you are on this page.</p>
+    <p><b>Phone:</b> copy the shop's link and paste it into the wish form.</p>
+  </div></details>
+  <details><summary>Your password</summary><div class="body"><form id="fPw" class="form"><div class="two"><label>Present password<input id="oldPw" type="password" maxlength="72" autocomplete="current-password" required></label><label>New password (8 or more characters)<input id="newPw" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label></div><button style="justify-self:start">Change it</button></form></div></details>
+  <details><summary>How it works</summary><div class="body">
+    <p>Everyone has one list and it lasts all year. There is no way to make a second one, or to add to anyone else's.</p>
+    <p>Stirring says your list is ready. You can't stir with an empty one, and you can keep changing it afterwards. When everybody has stirred, the administrator draws the names: at random, never yourself, never someone you are kept apart from. Nobody is shown the whole draw, the administrator included. (They can set anyone's password, though, so choose someone you trust.)</p>
+    <p>Mark a wish as taken and everyone sees that except the person whose wish it is. Comments on a wish are hidden from that person too, unless you choose to show them. Once you have drawn a name you can ask them questions, and they won't see who is asking.</p>
+  </div></details>
+  <details><summary>Version <span id="ver" style="margin-left:.3em"></span></summary><div class="body" id="changes"></div></details>
+  <footer class="row" style="padding-top:14px"><span id="foot"></span><button class="sm" id="out" type="button">Log out</button></footer>
+</div></section>
+</div>
+
+<dialog id="dWish"><form id="fWish" class="form" method="dialog">
+  <h2 id="wH">Make a wish</h2><span class="mark" id="wFor"></span>
+  <label>What is it?<input id="wTitle" maxlength="200" required autocomplete="off"></label>
+  <label>Link, if there is one<input id="wUrl" type="url" maxlength="2000" placeholder="https://…" autocomplete="off"></label>
+  <div class="two"><label>What sort of thing?<select id="wKind"></select></label><label>Price, roughly<input id="wPrice" maxlength="40" autocomplete="off"></label></div>
+  <div class="row"><img id="wPic" alt="Picture for this wish" hidden><label style="flex:1 1 200px">Small picture, if you like<input id="wFile" type="file" accept="image/*"></label><button type="button" class="sm" id="wNoPic" hidden>No picture</button></div>
+  <label>Anything your elf should know<textarea id="wNote" rows="3" maxlength="1000" placeholder="Size, colour, why you'd love it"></textarea></label>
+  <label class="tick"><input id="wLove" type="checkbox"> I'd really love this one</label>
+  <p class="err" id="wErr" role="alert"></p>
+  <div class="row"><button class="main" id="wSave">Put it on my list</button><button type="button" id="wNo">Cancel</button><button type="button" id="wDel" style="margin-left:auto;color:var(--berry)">Remove</button></div>
+</form></dialog>
+<dialog id="dP"><form id="fP" class="form" method="dialog"><h2 id="pH"></h2>
+  <label>Name<input id="pName" maxlength="40" required autocomplete="off"></label><label>Email, if they have one<input id="pMail" type="email" maxlength="200" autocomplete="off"></label>
+  <label id="pPwL"><span id="pPwT"></span><input id="pPw" minlength="8" maxlength="72" autocomplete="off" spellcheck="false"></label>
+  <label class="tick" id="pSendL"><input id="pSend" type="checkbox"> Email them their login details</label>
+  <p class="err" id="pErr" role="alert"></p><div class="row"><button class="main" id="pGo">Save</button><button type="button" id="pNo">Cancel</button><button type="button" id="pOut" style="margin-left:auto;color:var(--berry)">Remove</button></div></form></dialog>
+<dialog id="dM"><form id="fM" class="form" method="dialog"><h2>Email people</h2><div id="mTo" class="row"></div><label>Subject<input id="mSub" maxlength="150" required></label><label>Message<textarea id="mBody" rows="7" maxlength="5000" required></textarea></label><p class="soft">Each person gets their own copy. Replies come to you.</p><p class="err" id="mErr" role="alert"></p><div class="row"><button class="main" id="mGo">Send</button><button type="button" id="mNo">Cancel</button></div></form></dialog>
+<dialog id="dSure"><form method="dialog" class="form"><h2 id="sureH"></h2><p id="sureP"></p><div class="row"><button class="main" id="sureY" value="y"></button><button value="">Not yet</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const VERSION = '1.0', CHANGES = [['1.0', '25 December 2026', 'The first pudding: one list each, stirring, the draw, comments, pictures, passwords and the browser button.']];
+const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const KINDS = { unwrap: 'To unwrap', eat: 'To eat or drink', do: 'To do together', made: 'Made or mended', second: 'Second-hand', cause: 'For a good cause' };
+const CHARMS = {
+  sixpence: ['a silver sixpence', 'Tuck in something extra that cost less than a pound.', '<circle cx="30" cy="30" r="24" fill="#d8dde4"/><circle cx="30" cy="30" r="19" fill="none" stroke="#8b94a3" stroke-width="2.5"/><text x="30" y="38" text-anchor="middle" fill="#5d6675">6</text>'],
+  thimble: ['the thimble', 'Make or mend some part of it yourself.', '<path d="M17 50l4-32q9-14 18 0l4 32z" fill="#d8dde4"/><path d="M14 47h32v7H14z" fill="#8b94a3"/><g fill="#8b94a3"><circle cx="26" cy="24" r="2"/><circle cx="34" cy="24" r="2"/><circle cx="25" cy="33" r="2"/><circle cx="35" cy="33" r="2"/><circle cx="30" cy="28" r="2"/><circle cx="30" cy="38" r="2"/></g>'],
+  ring: ['the ring', 'Make part of it something the two of you will do together.', '<circle cx="30" cy="36" r="17" fill="none" stroke="#d8dde4" stroke-width="7"/><path d="M22 14l8-8 8 8-8 9z" fill="#8fb4ff"/>'],
+  wishbone: ['the wishbone', 'Add one thing they never asked for. Trust your guess.', '<path d="M30 10q-4 0-4 8-12 14-10 36M30 10q4 0 4 8 12 14 10 36" fill="none" stroke="#fff3cf" stroke-width="7" stroke-linecap="round"/>'],
+  anchor: ['the anchor', 'Think of home: something for a quiet evening in.', '<g fill="none" stroke="#d8dde4" stroke-width="5" stroke-linecap="round"><circle cx="30" cy="12" r="5"/><path d="M30 18v36M19 25h22M10 38q2 16 20 16t20-16"/></g>'],
+  horseshoe: ['the horseshoe', 'Let luck in: find some of it second-hand.', '<path d="M17 52Q4 10 30 10t13 42" fill="none" stroke="#d8dde4" stroke-width="9"/><g fill="#5d6675"><circle cx="15" cy="34" r="1.8"/><circle cx="19" cy="19" r="1.8"/><circle cx="41" cy="19" r="1.8"/><circle cx="45" cy="34" r="1.8"/></g>'],
+  button: ['the button', 'Disguise it. Wrap it so they could never guess.', '<circle cx="30" cy="30" r="23" fill="#ff8d9c"/><circle cx="30" cy="30" r="16" fill="none" stroke="#b8152f" stroke-width="2"/><g fill="#5b0f1d"><circle cx="25" cy="25" r="3"/><circle cx="35" cy="25" r="3"/><circle cx="25" cy="35" r="3"/><circle cx="35" cy="35" r="3"/></g>'],
+};
+const demo = window.stirupDemo;
+let token = '', S = null, whose = '', editing = null, picture = '', shown = false, turns = 0, busy = false;
+
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+async function call(action, data = {}) {
+  if (demo) return demo.call(token, action, data);
+  let r, j;
+  try { r = await fetch('api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, token, action }) }); j = await r.json(); }
+  catch { throw Error("Can't reach the server. Check your connection and try again."); }
+  if (!r.ok) { if (j.login && S) { S = null; token = ''; store.set('stirup', ''); welcome('You have been logged out.'); } throw Error(j.error); }
+  return j;
+}
+let tt; const toast = (m, ms = 4500) => { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, ms); };
+async function run(action, data, ok) {
+  try { S = await call(action, data); render(); if (ok) toast(ok); return true; } catch (e) { toast(e.message); return false; }
+}
+const name = id => S.people.find(p => p.id === id)?.name ?? '?';
+const my = () => S.people.find(p => p.id === S.me);
+const day = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+
+// ---- pictures: the bowl from above while the lists fill, the flaming pudding once the names are drawn
+const FRUIT = ['#7a1f2e', '#2b1025', '#d98a1f', '#a3213a', '#f0b63c', '#4b1838'];
+function bowl() {
+  const n = Math.min(S ? S.items.length : 9, 70);
+  let f = '';
+  for (let i = 0; i < n; i++) { const a = i * 2.39996, r = 22 + 108 * Math.sqrt((i + .5) / Math.max(n, 12)); f += `<ellipse cx="${(200 + r * Math.cos(a)).toFixed(1)}" cy="${(200 + r * Math.sin(a)).toFixed(1)}" rx="8" ry="5.5" transform="rotate(${i * 47 % 180} ${(200 + r * Math.cos(a)).toFixed(1)} ${(200 + r * Math.sin(a)).toFixed(1)})" fill="${FRUIT[i % 6]}"/>`; }
+  let sp = ''; for (let k = 0; k < 3; k++) { let d = ''; for (let t = 0; t <= 40; t++) { const a = k * 2.094 + t * .085, r = 14 + t * 3.1; d += (t ? 'L' : 'M') + (200 + r * Math.cos(a)).toFixed(1) + ' ' + (200 + r * Math.sin(a)).toFixed(1); } sp += `<path d="${d}" fill="none" stroke="#c98a55" stroke-width="7" stroke-linecap="round"/>`; }
+  return `<ellipse cx="212" cy="216" rx="182" ry="180" fill="#270b20"/><circle cx="200" cy="200" r="180" fill="#f7f1e4"/><circle cx="200" cy="200" r="180" fill="none" stroke="#3f7fd6" stroke-width="7" stroke-dasharray="20 14"/><circle cx="200" cy="200" r="160" fill="#d9cdb8"/><circle cx="204" cy="206" r="150" fill="#9a5a32"/><g id="mix">${sp}${f}</g>
+<g id="spoon"><path d="M206 128L344 6l14 14L220 140z" fill="#1c0b1855" transform="translate(9 14)"/><path d="M204 124L340-8q14-4 18 10L220 140z" fill="#e2b06f"/><path d="M204 124L340-8q7-2 11 1L211 131z" fill="#f3cd96"/><ellipse cx="196" cy="148" rx="26" ry="36" transform="rotate(45 196 148)" fill="#c98f4e"/><ellipse cx="193" cy="151" rx="17" ry="25" transform="rotate(45 193 151)" fill="#9a5a32"/></g>`;
+}
+function pudding() {
+  let f = ''; for (let i = 0; i < 26; i++) { const x = 90 + i * 53 % 222, y = 236 + i * 37 % 82; if (((x - 200) / 125) ** 2 + ((y - 230) / 100) ** 2 < .92) f += `<ellipse cx="${x}" cy="${y}" rx="8" ry="5.5" transform="rotate(${i * 47 % 180} ${x} ${y})" fill="${['#2b1025', '#8f2436', '#d98a1f'][i % 3]}"/>`; }
+  return `<g opacity=".92"><path class="fl" d="M62 262C40 190 78 176 82 112c22 30 24 46 40 58 0-54 38-76 40-136 34 44 28 76 46 92 14-20 22-36 20-66 34 40 24 78 42 98 14-10 18-26 20-44 34 50 66 96 40 148z" fill="#2f6bff"/><path class="fl b" d="M92 262c-14-46 14-58 20-96 18 26 26 40 40 46 2-36 26-50 30-88 22 30 20 56 34 68 12-12 16-24 18-42 20 28 18 50 32 62 10-6 14-14 18-26 16 30 40 46 24 76z" fill="#8fb9ff"/></g>
+<ellipse cx="200" cy="350" rx="176" ry="30" fill="#270b20"/><ellipse cx="200" cy="338" rx="172" ry="30" fill="#f7f1e4"/><ellipse cx="200" cy="334" rx="140" ry="20" fill="#d9cdb8"/>
+<path d="M72 262a128 118 0 0 1 256 0q-2 58-46 72-82 16-164 0-44-14-46-72z" fill="#5b2a1a"/><path d="M262 166a128 118 0 0 1 66 96q-2 58-46 72-20 4-44 6 62-60 24-174z" fill="#42190f"/>${f}
+<path d="M82 226q34-80 118-80t118 80q4 34-14 30-14-4-22-20-12 44-28 40-16-6-18-34-16 20-30 14-10-6-14-18-14 54-32 50-16-6-18-46-14 22-30 20-38 2-30-36z" fill="#ffe9ae"/><path d="M112 206q30-46 78-50" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linecap="round"/>
+<path d="M196 148q-44 8-66-24 18-2 22-16 14 10 26 0 6 22 18 40zM204 148q44 8 66-24-18-2-22-16-14 10-26 0-6 22-18 40z" fill="#2f8a4c"/><path d="M196 146q-24-10-52-22M204 146q24-10 52-22" stroke="#1c5c31" stroke-width="3" fill="none"/><circle cx="190" cy="144" r="11" fill="#d3213c"/><circle cx="210" cy="144" r="11" fill="#d3213c"/><circle cx="200" cy="131" r="11" fill="#e8405a"/>`;
+}
+function paint() {
+  const w = S?.drawn ? 'p' : 'b' + (S?.items.length ?? '');
+  if (w !== picture) { $('pic').innerHTML = S?.drawn ? pudding() : bowl(); picture = w; turn(); }
+  $('pic').classList.toggle('stir', canStir());
+  $('pic').setAttribute('aria-label', S?.drawn ? 'A Christmas pudding, alight' : 'A mixing bowl with a wooden spoon, one piece of fruit for every wish');
+}
+function turn() { const d = turns * 360; $('spoon')?.setAttribute('transform', `rotate(${d} 200 200)`); $('mix')?.setAttribute('transform', `rotate(${d * .35} 200 200)`); }
+
+// ---- stirring: drag the spoon round three times, or press the button
+const canStir = () => !!S && !S.drawn && !my().stirred && (my().surprise || S.items.some(i => i.owner === S.me));
+async function stirred() { if (busy) return; busy = true; await run('stir', {}, 'Stirred. Your wish is in the bowl.'); busy = false; }
+let from = null, gone = 0;
+const angle = e => { const b = $('pic').getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2); };
+$('pic').addEventListener('pointerdown', e => { if (!canStir()) return; from = angle(e); $('pic').setPointerCapture(e.pointerId); });
+$('pic').addEventListener('pointermove', e => {
+  if (from === null) return; const a = angle(e); let d = a - from; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+  from = a; turns += d / 2 / Math.PI; gone += Math.abs(d) / 2 / Math.PI; turn(); if (gone >= 3) { from = null; gone = 0; stirred(); }
+});
+for (const x of ['pointerup', 'pointercancel']) $('pic').addEventListener(x, () => from = null);
+function spin() {
+  if (busy) return; if (matchMedia('(prefers-reduced-motion:reduce)').matches) return stirred();
+  const t0 = performance.now(), a = turns; (function f(t) { const k = Math.min(1, Math.max(0, (t - t0) / 1900)); turns = a + 3 * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2); turn(); k < 1 ? requestAnimationFrame(f) : stirred(); })(t0);
+}
+
+// ---- the page
+function stage() {
+  const me = my(), late = S.people.filter(p => !p.stirred), ready = !late.length && S.people.length > 2;
+  if (S.drawn) {
+    if (!shown) return `<p>The names are out. Make sure nobody is reading over your shoulder.</p><button class="main" data-do="show" type="button">See what's in my slice</button>`;
+    const c = CHARMS[S.charm];
+    return `<div class="reveal"><span>You are giving to</span><strong>${esc(name(S.drew))}</strong><div class="charm"><svg viewBox="0 0 60 60" aria-hidden="true">${c[2]}</svg><p>And you found <b>${c[0]}</b>. ${c[1]}</p></div>${S.budget ? `<p>Spend ${esc(S.budget)}.</p>` : ''}<div class="row"><button class="main" data-do="go" type="button">Open ${esc(name(S.drew))}'s list</button><button data-do="hide" type="button">Hide</button></div></div>`;
+  }
+  const names = `<div class="names">${S.people.map(p => `<span class="${p.stirred ? 'in1' : ''}">${esc(p.name)}${p.stirred ? ' has stirred' : ''}</span>`).join('')}</div>`;
+  let t;
+  if (!me.stirred) t = canStir() ? `<p><b>Your turn to stir.</b> Take the spoon round three times, and make a wish while you do. It tells everyone your list is ready.</p><button class="main" data-do="stir" type="button">Stir the pudding</button>`
+    : `<p><b>Make a wish first.</b> Nobody can stir with an empty list, so nobody's elf is left guessing.</p><button class="main" data-do="wish" type="button">Make a wish</button>`;
+  else if (ready) t = S.organiser ? `<p><b>Everyone has stirred.</b> Draw the names whenever you like.</p><button class="main" data-do="draw" type="button">Draw the names</button>` : `<p><b>Everyone has stirred.</b> ${esc(S.organiserName)} can draw the names now.</p>`;
+  else t = `<p><b>You've stirred.</b> ${late.length ? `Waiting for ${esc(and(late.map(p => p.name)))}.` : 'Waiting for more people to join.'}</p>`;
+  const d = S.date ? day(S.date).replace(/^(\w+),? /, '$1 ') : '', stirUp = /^Sunday 2[0-6] November/.test(d);
+  return (d ? `<p>Names are drawn on ${stirUp ? d.replace('Sunday', 'Stir-up Sunday,') : d}.</p>` : '') + t + names;
+}
+const pic = u => u.startsWith('img:') ? 'api.php?img=' + u.slice(4) : /^data:image\/jpeg;/.test(u) || (/^https:/i.test(u) && !demo) ? u : '';
+const ago = t => { const d = Math.floor((Date.now() / 1000 - t) / 86400); return d < 1 ? 'today' : d < 2 ? 'yesterday' : d < 14 ? d + ' days ago' : new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+const opened = new Set();
+const talk = i => { const c = S.comments.filter(c => c.item === i.id).sort((a, b) => a.at - b.at), n = esc(name(i.owner)), mine = i.owner === S.me;
+  return (c.length ? `<div class="talk">${c.map(x => `<p><b>${esc(name(x.by))}</b> ${esc(x.text)} ${x.hidden ? `<span class="hid">hidden from ${n}</span>` : ''}${x.by === S.me ? `<button class="x" type="button" data-unsay="${esc(x.id)}">delete</button>` : ''}</p>`).join('')}</div>` : '')
+  + (opened.has(i.id) ? `<form class="talk" data-say="${esc(i.id)}"><input id="say-${esc(i.id)}" maxlength="500" required autocomplete="off" aria-label="Your comment" placeholder="Your comment">${mine ? '' : `<label class="tick" style="font-weight:400"><input type="checkbox" id="vis-${esc(i.id)}"> Let ${n} see it too</label>`}<div class="row"><button class="sm">Post</button><button class="sm" type="button" data-hush="${esc(i.id)}">Cancel</button></div></form>` : ''); };
+const card = (i, own) => `<article class="card${i.gone ? ' gone' : ''}">${pic(i.image) ? `<img src="${esc(pic(i.image))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+<div class="meta">${own || whose ? '' : `<b>${esc(name(i.owner))}</b>`}<span>${KINDS[i.kind]}</span>${i.price ? `<span>${esc(i.price)}</span>` : ''}</div><h3>${esc(i.title)}</h3>${i.love ? '<span class="love">Would really love this</span>' : ''}${i.note ? `<p>${esc(i.note)}</p>` : ''}
+${i.gone ? `<p class="soft">${esc(name(i.owner))} took this off the list after it was taken.</p>` : ''}${i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.url.replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0])}</a>` : ''}
+${talk(i)}<div class="foot row">${own ? `<button class="sm" data-edit="${esc(i.id)}" type="button">Change</button>` : i.taken === 'someone' ? '<span class="got">Someone has got this</span>' : i.taken === 'me' ? `<span class="got">You've got this</span><button class="sm" data-drop="${esc(i.id)}" type="button">Undo</button>` : `<button class="sm" data-take="${esc(i.id)}" type="button">I'll get this</button>`}${opened.has(i.id) ? '' : `<button class="sm" type="button" data-talk="${esc(i.id)}">Comment</button>`}</div></article>`;
+
+function list() {
+  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), k = $('kind').value;
+  const all = S.items.filter(i => i.owner !== S.me), v = all.filter(i => (!whose || i.owner === whose) && (!k || i.kind === k) && words.every(w => [i.title, i.note, i.price, i.url, name(i.owner), KINDS[i.kind]].join(' ').toLowerCase().includes(w)))
+    .sort((a, b) => name(a.owner).localeCompare(name(b.owner)) || b.love - a.love || b.added - a.added);
+  const others = S.people.filter(p => p.id !== S.me).sort((a, b) => a.name.localeCompare(b.name)), n = id => all.filter(i => !id || i.owner === id).length;
+  $('chips').innerHTML = [{ id: '', name: 'Everyone' }, ...others].map(p => `<button type="button" data-who="${esc(p.id)}" aria-pressed="${p.id === whose}">${esc(p.name)} · ${n(p.id)}</button>`).join('');
+  const p = others.find(x => x.id === whose);
+  $('status').textContent = p?.surprise ? `${p.name} is also happy to be surprised.` : '';
+  const mineToAsk = S.drawn && shown && whose && whose === S.drew;
+  $('list').innerHTML = (mineToAsk ? `<form class="card" id="fAsk"><h3>Ask ${esc(p.name)} something</h3><p class="soft">They'll see the question, not who asked it.</p>${S.asks.filter(a => a.mine).map(a => `<p><b>${esc(a.q)}</b><br>${a.a ? esc(a.a) : '<span class="soft">No answer yet</span>'}</p>`).join('')}<label>Your question<input id="askQ" maxlength="500" required autocomplete="off"></label><button style="align-self:start">Ask in secret</button></form>` : '')
+    + (v.map(i => card(i, false)).join('') || (mineToAsk ? '' : `<p class="empty">${p && !n(whose) ? `${esc(p.name)} hasn't made a wish yet. This is their only list, so there is nothing hiding elsewhere.` : all.length ? 'No wishes match.' : 'Nobody else has made a wish yet.'}</p>`));
+}
+function render() {
+  const typed = {}; for (const e of document.querySelectorAll('#asked input,#askQ,.talk input')) typed[e.id] = e.type === 'checkbox' ? e.checked : e.value;
+  const at = document.activeElement?.id;
+  $('fLogin').hidden = true; $('foot').textContent = `Logged in as ${my().name}. ${S.organiserName} is the administrator.`;
+  const me = my(), own = S.items.filter(i => i.owner === S.me).sort((a, b) => b.love - a.love || b.added - a.added);
+  if (whose && !S.people.some(p => p.id === whose)) whose = '';
+  document.title = `${me.name} · ${S.title}`;
+  $('title').textContent = S.title; $('who').innerHTML = `This is <b>${esc(me.name)}'s</b> page.`; $('stage').innerHTML = stage(); $('app').hidden = false; paint();
+  $('mineH').textContent = `${me.name}'s list`; $('mineP').textContent = 'Your only list. Everyone can see it, and only you can change it.';
+  $('surprise').checked = me.surprise;
+  $('mine').innerHTML = own.map(i => card(i, true)).join('') || '<p class="empty">Nothing here yet. It needn\'t be a thing: a walk, a lesson or a jar of something counts.</p>';
+  $('asked').innerHTML = S.asks.filter(a => !a.mine).map(a => `<form class="ask" data-ask="${esc(a.id)}"><p><b>Your secret elf asks:</b> ${esc(a.q)}</p>${a.a ? `<p>You said: ${esc(a.a)}</p>` : ''}<div class="row"><input id="ans-${esc(a.id)}" style="flex:1 1 200px" aria-label="Your answer" maxlength="1000" required autocomplete="off"><button>${a.a ? 'Change answer' : 'Answer'}</button></div></form>`).join('');
+  list();
+  $('boss').hidden = !S.organiser; if (S.organiser) boss();
+  $('mark').href = `javascript:(()=>{const m=n=>document.querySelector('meta[property="'+n+'"]')?.content||'',s=getSelection()+'';window.open(${JSON.stringify(location.href.split('#')[0])}+'#add='+encodeURIComponent(JSON.stringify({title:(document.querySelector('h1')?.innerText||m('og:title')||document.title).trim().slice(0,200),url:location.href,image:m('og:image'),price:[m('product:price:currency')||m('og:price:currency'),m('product:price:amount')||m('og:price:amount')].join(' ').trim(),note:s.slice(0,1000)})))})()`;
+  for (const [i, v] of Object.entries(typed)) if ($(i)) $(i)[v === !!v ? 'checked' : 'value'] = v;
+  if (at && typed[at] !== undefined) $(at)?.focus();
+}
+function boss() {
+  const count = (id, f = () => true) => S.items.filter(i => i.owner === id && !i.gone && f(i)).length, n = S.people.length, stirredN = S.people.filter(p => p.stirred).length;
+  $('sum').innerHTML = [[n, 'people'], [`${stirredN} of ${n}`, 'have stirred'], [S.items.filter(i => !i.gone).length, 'wishes'], [S.people.filter(p => !count(p.id) && !p.surprise).length, 'empty lists'], [S.drawn ? 'Drawn' : 'Not yet', 'the names']].map(([b, t]) => `<div><b>${b}</b>${t}</div>`).join('');
+  $('ppl').innerHTML = S.people.map(p => `<tr><td><b>${esc(p.name)}</b>${p.id === S.me ? ' (you)' : ''}</td><td class="mail" data-l="Email">${esc(p.email) || '<span class="soft">none</span>'}</td><td data-l="Wishes">${count(p.id)}${p.surprise ? ' + surprise' : ''}</td><td data-l="Taken">${p.id === S.me ? "can't say" : count(p.id, i => i.taken)}</td><td data-l="Stirred">${p.stirred ? 'Yes' : 'Not yet'}</td><td data-l="Last visit">${p.seen ? ago(p.seen) : 'never'}</td><td><button class="sm" type="button" data-person="${esc(p.id)}">Change</button></td></tr>`).join('');
+  for (const s of ['barA', 'barB']) { const v = $(s).value; $(s).innerHTML = S.people.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''); if (S.people.some(p => p.id === v)) $(s).value = v; else if (s === 'barB' && S.people[1]) $(s).value = S.people[1].id; }
+  $('bars').innerHTML = S.bars.map(([a, b]) => `<button class="sm" type="button" data-bar="${esc(a)},${esc(b)}" ${S.drawn ? 'disabled' : ''}>${esc(name(a))} and ${esc(name(b))} (lift)</button>`).join('');
+  for (const [i, v] of [['sTitle', S.title], ['sDate', S.date], ['sBudget', S.budget]]) if (document.activeElement !== $(i) && $(i).dataset.was !== v) { $(i).value = v; $(i).dataset.was = v; }
+  $('drawAny').hidden = S.drawn; $('undraw').hidden = !S.drawn; for (const f of ['newP', 'fBar']) $(f).hidden = S.drawn;
+}
+
+// ---- wish form
+let image = '', photo = '';
+const showPic = () => { const u = photo || pic(image); $('wPic').hidden = !u; if (u) $('wPic').src = u; $('wNoPic').hidden = !(photo || image); };
+async function shrink(file) {      // a small JPEG, made here so a phone photo never travels full size
+  const url = URL.createObjectURL(file), im = new Image(); im.src = url; try { await im.decode(); } finally { URL.revokeObjectURL(url); }
+  const k = Math.min(1, 480 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .8);
+}
+$('wFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { photo = await shrink(f); $('wErr').textContent = ''; } catch { $('wErr').textContent = "That picture can't be read here. A JPEG or PNG will work."; } showPic(); });
+$('wNoPic').addEventListener('click', () => { image = photo = ''; $('wFile').value = ''; showPic(); });
+function wishForm(i, from = {}) {
+  editing = i || null; const v = i || from; image = v.image || ''; photo = ''; $('wFile').value = ''; showPic();
+  $('wH').textContent = i ? 'Change this wish' : 'Make a wish'; $('wFor').textContent = `On ${my().name}'s list`; $('wErr').textContent = '';
+  $('wTitle').value = v.title || ''; $('wUrl').value = v.url || ''; $('wPrice').value = v.price || ''; $('wNote').value = v.note || ''; $('wKind').value = v.kind || 'unwrap'; $('wLove').checked = !!v.love;
+  $('wDel').hidden = !i; $('wSave').textContent = i ? 'Save' : 'Put it on my list'; $('dWish').showModal();
+}
+$('fWish').addEventListener('submit', async e => {
+  e.preventDefault(); $('wSave').disabled = true;
+  try { S = await call('wish', { ...(editing && { id: editing.id }), title: $('wTitle').value, url: $('wUrl').value, price: $('wPrice').value, note: $('wNote').value, kind: $('wKind').value, love: $('wLove').checked, image, photo }); $('dWish').close(); render(); toast(editing ? 'Saved.' : `It's on ${my().name}'s list.`); }
+  catch (x) { $('wErr').textContent = x.message; }
+  $('wSave').disabled = false;
+});
+$('wNo').addEventListener('click', () => $('dWish').close());
+$('wDel').addEventListener('click', async () => { const id = editing.id; $('dWish').close(); await run('unwish', { id }, 'Removed.'); });
+const sure = (h, p, y) => new Promise(r => { $('sureH').textContent = h; $('sureP').textContent = p; $('sureY').textContent = y; const d = $('dSure'); d.returnValue = ''; d.showModal(); d.addEventListener('close', () => r(d.returnValue === 'y'), { once: true }); });
+
+async function drawNames() {
+  const late = S.people.filter(p => !p.stirred).map(p => p.name);
+  if (late.length && !await sure('Draw without everyone?', `${and(late)} ${late.length > 1 ? "haven't" : "hasn't"} stirred yet. Whoever draws them may find an empty list.`, 'Draw anyway')) return;
+  shown = false; if (await run('draw', { anyway: late.length > 0 }, 'The names are drawn.')) scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.addEventListener('error', e => { if (e.target.matches?.('.card img')) e.target.remove(); }, true);     // a shop's picture that has gone
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset;
+  if (d.do === 'stir') spin(); else if (d.do === 'wish' || b.id === 'add') wishForm(); else if (d.do === 'draw' || b.id === 'drawAny') drawNames();
+  else if (d.do === 'show') { shown = true; render(); } else if (d.do === 'hide') { shown = false; if (whose === S.drew) whose = ''; render(); }
+  else if (d.do === 'go') { whose = S.drew; $('q').value = ''; $('kind').value = ''; render(); $('others').scrollIntoView({ behavior: 'smooth' }); }
+  else if (d.edit) wishForm(S.items.find(i => i.id === d.edit)); else if (d.take) run('take', { id: d.take, on: true }, "Marked. They can't see that.");
+  else if (d.drop) run('take', { id: d.drop, on: false }); else if (d.who !== undefined) { whose = d.who; list(); }
+  else if (d.talk) { opened.add(d.talk); render(); $('say-' + d.talk).focus(); } else if (d.hush) { opened.delete(d.hush); render(); } else if (d.unsay) run('uncomment', { id: d.unsay });
+  else if (d.person || b.id === 'newP') personForm(S.people.find(p => p.id === d.person)); else if (b.id === 'mailAll') mailForm();
+  else if (b.id === 'out') { S = null; token = ''; store.set('stirup', ''); welcome(''); }
+  else if (d.bar) { const [a, c] = d.bar.split(','); run('bar', { a, b: c }); }
+  else if (b.id === 'undraw') { if (await sure('Put the names back?', 'Everyone loses the name they drew, and the secret questions go too. Then you can add or remove people and draw again.', 'Put them back')) { shown = false; run('undraw'); } }
+  else if (b.id === 'mark') { e.preventDefault(); toast('Drag this to your bookmarks bar, then use it on a shop page.'); }
+});
+document.addEventListener('submit', async e => {
+  const f = e.target; if (f.method === 'dialog') return; e.preventDefault();
+  if (f.id === 'fLogin') {
+    $('lErr').textContent = '';
+    try { token = (await call('login', { who: $('lWho').value, password: $('lPw').value })).token; store.set('stirup', token); $('lPw').value = ''; await start(); } catch (x) { $('lErr').textContent = x.message; }
+  }
+  else if (f.id === 'fPw') { if (await run('password', { old: $('oldPw').value, new: $('newPw').value }, 'Changed. Any other device you use will ask for the new one.')) f.reset(); }
+  else if (f.dataset.say) { const i = f.dataset.say, t = $('say-' + i).value, hidden = !$('vis-' + i)?.checked; $('say-' + i).value = ''; opened.delete(i); if (!await run('comment', { id: i, text: t, hidden })) { opened.add(i); render(); $('say-' + i).value = t; } }
+  else if (f.id === 'fBar') { const a = $('barA').value, b = $('barB').value; if (S.bars.some(x => x.includes(a) && x.includes(b))) toast('Those two are already kept apart.'); else run('bar', { a, b }); }
+  else if (f.id === 'fSet') run('settings', { title: $('sTitle').value, date: $('sDate').value, budget: $('sBudget').value }, 'Saved.');
+  else if (f.id === 'fAsk') { const q = $('askQ').value; $('askQ').value = ''; if (!await run('ask', { q }, 'Asked, in secret.')) $('askQ').value = q; }
+  else if (f.dataset.ask) { const i = f.querySelector('input'), a = i.value; i.value = ''; if (!await run('answer', { id: f.dataset.ask, a }, 'Your elf will see that.')) i.value = a; }
+});
+$('surprise').addEventListener('change', e => run('surprise', { on: e.target.checked }));
+$('q').addEventListener('input', () => list()); $('kind').addEventListener('change', () => list());
+$('kind').innerHTML = '<option value="">Any kind of wish</option>' + ($('wKind').innerHTML = Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''));
+
+// ---- the administrator's forms
+const WORDS = 'almond anise apple barley berry brandy candle carol cedar chestnut cinnamon clementine clove cocoa cracker currant feast fig frost ginger hazel holly honey ivy lantern marzipan mince mistletoe mulled nutmeg orange parcel pear pickle pine plum pudding quince raisin ribbon robin sleigh snow spruce star stocking sugar tinsel treacle walnut'.split(' ');
+const suggest = () => { const r = crypto.getRandomValues(new Uint32Array(4)); return [0, 1, 2].map(i => WORDS[r[i] % WORDS.length]).join('-') + '-' + (10 + r[3] % 90); };
+let who = null;
+function personForm(p) {
+  who = p || null; const self = p?.id === S.me;
+  $('pH').textContent = p ? p.name : 'Add someone'; $('pName').value = p?.name || ''; $('pMail').value = p?.email || ''; $('pErr').textContent = '';
+  $('pPwT').textContent = p ? 'New password (leave empty to keep the old one)' : 'Password (change it if you like)'; $('pPw').value = p ? '' : suggest(); $('pPw').required = !p; $('pPw').placeholder = p ? 'e.g. ' + suggest() : '';
+  $('pPwL').hidden = $('pSendL').hidden = self; $('pSend').checked = !p; $('pOut').hidden = !p || self || S.drawn; $('dP').showModal();
+}
+$('pNo').addEventListener('click', () => $('dP').close());
+$('pOut').addEventListener('click', async () => { $('dP').close(); if (await sure(`Remove ${who.name}?`, 'Their list and comments go too.', 'Remove')) run('unperson', { id: who.id }, 'Removed.'); });
+const told = r => !r ? '' : (r.ok ? (demo ? 'Demo: nothing was really sent to ' : 'Emailed ') + and(r.ok) + '. ' : '') + (r.failed ? `The mail server refused ${and(r.failed)}.` : '');
+$('fP').addEventListener('submit', async e => {
+  e.preventDefault(); const password = $('pPw').value, mail = $('pSend').checked && !!password && !$('pSendL').hidden;
+  if (mail && !$('pMail').value) return $('pErr').textContent = 'Add an email address, or untick the box and tell them the password yourself.';
+  $('pGo').disabled = true;
+  try { const r = await call(who ? 'edit' : 'person', { ...(who && { id: who.id }), name: $('pName').value, email: $('pMail').value, password, mail }); S = r; $('dP').close(); render(); toast(told(r.mailed) || (password ? `Saved. The password is ${password}` : 'Saved.'), password && !r.mailed ? 30000 : 6000); }
+  catch (x) { $('pErr').textContent = x.message; }
+  $('pGo').disabled = false;
+});
+function mailForm() {
+  const late = S.people.filter(p => !p.stirred), can = S.people.filter(p => p.email && p.id !== S.me); $('mErr').textContent = can.length ? '' : 'Nobody else has an email address yet.';
+  $('mTo').innerHTML = can.map(p => `<label class="tick" style="font-weight:400"><input type="checkbox" value="${esc(p.id)}" ${S.drawn || !p.stirred || !late.length ? 'checked' : ''}> ${esc(p.name)}</label>`).join('');
+  const at = location.href.split('#')[0];
+  $('mSub').value = S.drawn ? `${S.title}: the names are out` : `${S.title}: come and stir the pudding`;
+  $('mBody').value = (S.drawn ? 'The names have been drawn. Log in to see who you are giving to, and what charm you found.' : `Is there something on your list yet? Put a wish on it and stir the pudding, so we can draw names on ${day(S.date)}.`) + `\n\n${demo ? 'https://…' : at}\n\n${my().name}`; $('dM').showModal();
+}
+$('mNo').addEventListener('click', () => $('dM').close());
+$('fM').addEventListener('submit', async e => {
+  e.preventDefault(); $('mGo').disabled = true;
+  try { const r = await call('mail', { to: [...$('mTo').querySelectorAll('input:checked')].map(i => i.value), subject: $('mSub').value, body: $('mBody').value }); $('dM').close(); toast(told(r.mailed)); } catch (x) { $('mErr').textContent = x.message; }
+  $('mGo').disabled = false;
+});
+$('ver').textContent = VERSION; $('changes').innerHTML = CHANGES.map(c => `<p><b>${c[0]}</b>, ${c[1]}: ${c[2]}</p>`).join('');
+
+// ---- starting up: #add= comes from the bookmark button
+let adding = null;
+function welcome(m) {
+  $('app').hidden = true; $('title').textContent = document.title = 'Stir-up Sunday'; $('who').textContent = 'One list each. One stir. One name.';
+  $('stage').innerHTML = '<p id="wait"></p>'; $('wait').textContent = m || 'Log in to see your list and everyone else\'s.'; $('fLogin').hidden = false; for (const d of document.querySelectorAll('dialog[open]')) d.close(); picture = ''; paint();
+}
+async function start() {
+  const h = location.hash;
+  if (h.startsWith('#add=')) { try { adding = JSON.parse(decodeURIComponent(h.slice(5))); } catch {} }
+  if (h && !demo) history.replaceState(null, '', location.pathname);
+  token ||= demo ? demo.start : store.get('stirup') || '';
+  if (!token) return welcome(adding ? 'Log in, and the wish form will open with that page filled in.' : '');
+  try { S = await call('state'); } catch (e) { token = ''; return welcome(e.message); }
+  shown = false; whose = ''; opened.clear(); render(); if (S.version !== VERSION) toast('There is a newer version of this page. Reload to get it.');
+  if (adding && typeof adding === 'object') { const a = adding; adding = null; wishForm(null, a); }
+}
+if (demo) {
+  $('demo').hidden = false; $('zip').removeAttribute('href');
+  const fill = () => { const v = $('as').value || demo.start; $('as').innerHTML = demo.people().map(p => `<option value="${esc(p.token)}">${esc(p.name)}</option>`).join(''); $('as').value = v; };
+  fill(); $('as').addEventListener('focus', fill); $('as').addEventListener('change', () => { token = $('as').value; turns = 0; start(); });
+} else {
+  const fresh = async () => { if (!S || document.hidden || document.querySelector('dialog[open]') || busy) return; try { const n = await call('state'); if (JSON.stringify(n) !== JSON.stringify(S)) { S = n; render(); } } catch {} };
+  setInterval(fresh, 30000); addEventListener('focus', fresh); addEventListener('hashchange', () => { if (location.hash) start(); });
+}
+start();
+}
+</script>
+</body>
+</html>
