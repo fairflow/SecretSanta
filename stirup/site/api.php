@@ -97,7 +97,7 @@ function keepPicture(string $data): string {
 function sendMail(array $m): bool {
     $from = getenv('STIRUP_FROM') ?: 'noreply@fairflow.co.uk';
     if (PHP_SAPI === 'cli-server') return file_put_contents(dataDir() . '/mail.log', json_encode($m, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND) !== false;
-    $h = ['From' => mb_encode_mimeheader($m['fromName'], 'UTF-8', 'Q') . " <$from>", 'MIME-Version' => '1.1', 'Content-Type' => 'text/plain; charset=UTF-8', 'Content-Transfer-Encoding' => '8bit'];
+    $h = ['From' => mb_encode_mimeheader($m['fromName'], 'UTF-8', 'Q') . " <$from>", 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8', 'Content-Transfer-Encoding' => '8bit'];
     if ($m['reply'] !== '') $h['Reply-To'] = $m['reply'];
     return mail($m['to'], mb_encode_mimeheader($m['subject'], 'UTF-8', 'Q'), $m['body'], $h, "-f$from");
 }
